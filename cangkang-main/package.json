@@ -1,0 +1,10 @@
+{
+  "name": "cangkang-microservices",
+  "version": "1.0.0",
+  "description": "Runner root untuk menjalankan semua service Cangkang",
+  "private": true,
+  "scripts": {
+    "start": "node run-all.js start",
+    "dev": "node run-all.js dev"
+  }
+}

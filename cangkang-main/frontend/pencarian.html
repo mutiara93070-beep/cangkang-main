@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cari Hunian &amp; Peta Lokasi — Cangkang</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="stitch-theme.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .price-marker {
+      background-color: #162238;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(22,34,56,0.3);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .price-marker.active { background-color: #C8460C; }
+    .price-marker.penuh { background-color: #64748b; }
+    .user-marker {
+      background-color: #0F766E;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 12px rgba(15, 118, 110, 0.85);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.7); }
+      70% { box-shadow: 0 0 0 14px rgba(15, 118, 110, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0); }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <div id="navContainer"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+    <!-- Filter & Geo-Location Bar -->
+    <section class="bg-light-surface-container-lowest rounded-lg p-gutter-md lg:p-gutter-lg shadow-[0_6px_24px_rgba(22,34,56,0.06)] border border-light-outline-variant/60">
+      <div class="flex flex-col lg:flex-row lg:items-end gap-gutter-md">
+        <div class="flex-1">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface">Cari Daerah atau Alamat (Geocoding)</span>
+            <div class="relative flex items-center gap-2">
+              <div class="relative flex-1 flex items-center">
+                <span class="material-symbols-outlined absolute left-3.5 text-light-on-surface-variant pointer-events-none" aria-hidden="true">search</span>
+                <input id="inputCariAlamat" type="text" placeholder="Contoh: Bekasi Selatan, UI Depok, Sudirman" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-11 pr-4 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              </div>
+              <button type="button" id="btnCari" onclick="cariLokasiManual()" class="px-5 py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors">Cari</button>
+            </div>
+          </label>
+        </div>
+
+        <div class="w-full lg:w-44">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface">Kategori</span>
+            <select id="filter-kategori" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              <option value="semua">Semua Hunian</option>
+              <option value="kos-kosan">Kos-Kosan</option>
+              <option value="kontrakan">Kontrakan</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="w-full lg:w-48">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-light-on-surface">Urutkan</span>
+            <select id="filter-sort" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+              <option value="jarak">Terdekat dari Saya</option>
+              <option value="harga-asc">Harga Terendah</option>
+              <option value="kamar">Kamar Tersedia</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button id="btn-use-location" type="button" onclick="gunakanLokasiSaatIni(false)" class="w-full lg:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+            <span>Gunakan Lokasi Saya</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-gutter-md pt-gutter-sm border-t border-light-outline-variant/50 flex flex-wrap items-center justify-between gap-gutter-sm">
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Menampilkan <strong id="totalHasil" class="text-light-primary tabular-nums">0</strong> hunian di sekitar <span id="namaLokasiAktif" class="font-semibold text-light-primary">Bekasi Selatan (Default)</span>
+        </p>
+        <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" id="user-coords-label">-6.2383, 106.9920</span>
+      </div>
+    </section>
+
+    <!-- Split View: List + Interactive Leaflet Map -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+      <!-- Left: Nearest Property List -->
+      <div class="lg:col-span-5 flex flex-col gap-gutter-md" id="hasilPencarianList">
+        <div class="bg-light-surface-container-lowest rounded-lg p-8 text-center border border-light-outline-variant/60 text-light-on-surface-variant">
+          Memuat properti terdekat...
+        </div>
+      </div>
+
+      <!-- Right: Interactive Leaflet Map -->
+      <div class="lg:col-span-7 lg:sticky lg:top-24">
+        <div class="relative w-full h-[500px] lg:h-[640px] rounded-lg border border-light-outline-variant bg-light-surface-container-low overflow-hidden shadow-[0_8px_28px_rgba(22,34,56,0.08)]">
+          <div id="map" class="w-full h-full z-10 relative"></div>
+          <div id="mapLoading" class="absolute inset-0 bg-white/80 z-20 flex items-center justify-center hidden backdrop-blur-sm">
+            <span class="text-light-primary font-label text-label-lg animate-pulse">Memuat data properti terdekat...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footerContainer"></div>
+
+  <script src="components.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    document.getElementById('navContainer').innerHTML = renderNavbar('pencarian');
+    document.getElementById('footerContainer').innerHTML = renderFooter();
+
+    let map;
+    let layerGedung = L.layerGroup();
+    let markerUser = null;
+    let currentLat = -6.2383; // Default Bekasi (area data awal)
+    let currentLng = 106.9920;
+    let rawProperties = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      inisialisasiPeta();
+
+      const params = new URLSearchParams(window.location.search);
+      const katParam = params.get('kategori');
+      const latParam = parseFloat(params.get('lat'));
+      const lngParam = parseFloat(params.get('lng'));
+      const lokasiParam = params.get('lokasi');
+
+      if (katParam === 'kos-kosan' || katParam === 'kontrakan') {
+        document.getElementById('filter-kategori').value = katParam;
+      }
+
+      if (!isNaN(latParam) && !isNaN(lngParam)) {
+        currentLat = latParam;
+        currentLng = lngParam;
+        updateTitikPencarian(currentLat, currentLng, 'Lokasi Anda Saat Ini');
+        await ambilDataGedungTerdekat(currentLat, currentLng);
+      } else if (lokasiParam && lokasiParam.trim() !== '') {
+        document.getElementById('inputCariAlamat').value = lokasiParam;
+        await cariLokasiManual();
+      } else {
+        updateTitikPencarian(currentLat, currentLng, 'Bekasi Selatan (Default)');
+        await ambilDataGedungTerdekat(currentLat, currentLng);
+        gunakanLokasiSaatIni(true);
+      }
+    });
+
+    document.getElementById('filter-kategori').addEventListener('change', renderFilteredResults);
+    document.getElementById('filter-sort').addEventListener('change', renderFilteredResults);
+    document.getElementById('inputCariAlamat').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); cariLokasiManual(); }
+    });
+
+    function inisialisasiPeta() {
+      map = L.map('map').setView([currentLat, currentLng], 13);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri'
+      }).addTo(map);
+      layerGedung.addTo(map);
+    }
+
+    function gunakanLokasiSaatIni(isAutoLoad = false) {
+      if (!navigator.geolocation) {
+        if (!isAutoLoad) alert('Browser Anda tidak mendukung fitur lokasi otomatis.');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          currentLat = position.coords.latitude;
+          currentLng = position.coords.longitude;
+          updateTitikPencarian(currentLat, currentLng, 'Lokasi Anda Saat Ini');
+          ambilDataGedungTerdekat(currentLat, currentLng);
+        },
+        () => {
+          if (!isAutoLoad) alert('Gagal mendapatkan lokasi. Pastikan GPS aktif dan izin lokasi diberikan.');
+        }
+      );
+    }
+
+    async function cariLokasiManual() {
+      const query = document.getElementById('inputCariAlamat').value.trim();
+      if (!query) return alert('Ketik nama daerah atau alamat terlebih dahulu.');
+
+      const btn = document.getElementById('btnCari');
+      btn.textContent = 'Mencari...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        if (data && data.length > 0) {
+          currentLat = parseFloat(data[0].lat);
+          currentLng = parseFloat(data[0].lon);
+          updateTitikPencarian(currentLat, currentLng, data[0].display_name);
+          await ambilDataGedungTerdekat(currentLat, currentLng);
+        } else {
+          alert('Lokasi tidak ditemukan, coba gunakan nama kota atau kecamatan yang lebih umum.');
+        }
+      } catch {
+        alert('Kesalahan jaringan saat mencari lokasi.');
+      } finally {
+        btn.textContent = 'Cari';
+        btn.disabled = false;
+      }
+    }
+
+    function updateTitikPencarian(lat, lng, namaLokasi) {
+      map.setView([lat, lng], 14);
+      if (markerUser) map.removeLayer(markerUser);
+
+      const userIcon = L.divIcon({ className: 'user-marker', iconSize: [16, 16], iconAnchor: [8, 8] });
+      markerUser = L.marker([lat, lng], { icon: userIcon }).addTo(map)
+        .bindPopup('<b>Titik Pencarian</b><br>Radius 10 km dihitung dari sini.');
+
+      document.getElementById('namaLokasiAktif').textContent = namaLokasi;
+      document.getElementById('user-coords-label').textContent = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    }
+
+    async function ambilDataGedungTerdekat(lat, lng) {
+      const listContainer = document.getElementById('hasilPencarianList');
+      const mapLoading = document.getElementById('mapLoading');
+      mapLoading.classList.remove('hidden');
+
+      try {
+        const response = await fetch(`${API_BASE}/api/gedung/terdekat?lat=${lat}&lng=${lng}`);
+        if (!response.ok) throw new Error('Gagal memuat data');
+        rawProperties = await response.json();
+        mapLoading.classList.add('hidden');
+        renderFilteredResults();
+      } catch {
+        mapLoading.classList.add('hidden');
+        listContainer.innerHTML = '<div class="bg-light-error-container text-light-on-error-container rounded-lg p-6 text-center font-body text-body-md">Gagal terhubung ke server backend. Pastikan semua service berjalan.</div>';
+      }
+    }
+
+    function renderFilteredResults() {
+      const listContainer = document.getElementById('hasilPencarianList');
+      const totalText = document.getElementById('totalHasil');
+      const kat = document.getElementById('filter-kategori').value;
+      const sort = document.getElementById('filter-sort').value;
+
+      let filtered = rawProperties.filter(g => kat === 'semua' || g.kategori === kat);
+
+      if (sort === 'harga-asc') {
+        filtered.sort((a, b) => Number(a.harga) - Number(b.harga));
+      } else if (sort === 'kamar') {
+        filtered.sort((a, b) => Number(b.sisa_kamar) - Number(a.sisa_kamar));
+      } else {
+        filtered.sort((a, b) => Number(a.jarak_km) - Number(b.jarak_km));
+      }
+
+      totalText.textContent = String(filtered.length);
+      layerGedung.clearLayers();
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-light-surface-container-lowest rounded-lg p-8 text-center border border-light-outline-variant/60 text-light-on-surface-variant">
+            Tidak ada properti ditemukan dalam radius 10 km dengan filter ini. Coba ubah kategori atau cari area lain.
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(gedung => {
+        const fotoUrl = gedung.foto_utama ? `${API_BASE}/uploads/${encodeURIComponent(gedung.foto_utama)}` : 'assets/stitch/placeholder-property.png';
+        const isPenuh = Number(gedung.sisa_kamar) === 0;
+        const isKontrakan = gedung.kategori === 'kontrakan';
+        const katLabel = isKontrakan ? 'Kontrakan' : 'Kos-Kosan';
+        const katBadge = isKontrakan ? 'bg-light-tertiary text-light-on-tertiary' : 'bg-light-primary text-light-on-primary';
+        const jarakFormat = gedung.jarak_km < 1 ? `${(gedung.jarak_km * 1000).toFixed(0)} m` : `${gedung.jarak_km.toFixed(1)} km`;
+
+        const customMarkerHtml = `<div class="price-marker ${isPenuh ? 'penuh' : ''}">Rp ${formatRibuanSingkat(gedung.harga)}</div>`;
+        const priceIcon = L.divIcon({ className: 'custom-pin', html: customMarkerHtml, iconSize: [86, 30], iconAnchor: [43, 30] });
+        const markerGedung = L.marker([gedung.latitude, gedung.longitude], { icon: priceIcon });
+        markerGedung.bindPopup(`
+          <div class="w-48">
+            <img src="${fotoUrl}" class="w-full h-24 object-cover rounded mb-2" onerror="this.src='assets/stitch/placeholder-property.png'">
+            <h4 class="font-bold text-sm text-slate-900">${escapeHtml(gedung.nama_gedung)}</h4>
+            <p class="text-xs text-slate-500 mb-1">Jarak: ${jarakFormat}</p>
+            <p class="text-sm font-bold text-orange-700 mb-2">Rp ${Number(gedung.harga).toLocaleString('id-ID')} / ${escapeHtml(gedung.tipe_sewa)}</p>
+            <a href="detail.html?id=${gedung.id}" class="block text-center w-full bg-slate-900 text-white text-xs py-1.5 rounded font-semibold">Lihat Detail</a>
+          </div>
+        `);
+        layerGedung.addLayer(markerGedung);
+
+        return `
+          <article class="bg-light-surface-container-lowest rounded-lg p-gutter-md border border-light-outline-variant/60 shadow-[0_4px_18px_rgba(22,34,56,0.05)] flex flex-col sm:flex-row gap-gutter-md hover:border-light-secondary transition-colors">
+            <img src="${fotoUrl}" alt="${escapeHtml(gedung.nama_gedung)}" class="w-full sm:w-36 h-32 object-cover rounded-md shrink-0" onerror="this.src='assets/stitch/placeholder-property.png'">
+            <div class="flex-1 flex flex-col justify-between gap-2 min-w-0">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full ${katBadge} font-label text-label-sm">${katLabel}</span>
+                  <span class="font-mono text-mono-md text-light-secondary tabular-nums">${jarakFormat}</span>
+                </div>
+                <h2 class="font-title text-title-md text-light-on-surface mt-1.5 truncate">${escapeHtml(gedung.nama_gedung)}</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant line-clamp-1">${escapeHtml(gedung.alamat)}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-light-outline-variant/50">
+                <div>
+                  <span class="font-headline text-title-md text-light-secondary tabular-nums">Rp ${Number(gedung.harga).toLocaleString('id-ID')}</span>
+                  <span class="font-body text-label-sm text-light-on-surface-variant">/${escapeHtml(gedung.tipe_sewa)}</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full ${isPenuh ? 'bg-light-error-container text-light-on-error-container' : 'bg-success-container text-on-success-container'} font-label text-label-sm tabular-nums">
+                  ${isPenuh ? 'Penuh' : `Sisa ${gedung.sisa_kamar}`}
+                </span>
+              </div>
+              <a href="detail.html?id=${gedung.id}" class="inline-flex items-center justify-center w-full py-2 rounded-md bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-secondary transition-colors">
+                Lihat Detail
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      const group = new L.featureGroup([markerUser, ...layerGedung.getLayers()].filter(Boolean));
+      if (group.getLayers().length > 0) {
+        map.fitBounds(group.getBounds(), { padding: [30, 30] });
+      }
+    }
+
+    function formatRibuanSingkat(angka) {
+      if (angka >= 1000000) return (angka / 1000000).toFixed(1) + ' Jt';
+      if (angka >= 1000) return (angka / 1000).toFixed(0) + ' Rb';
+      return angka;
+    }
+  </script>
+</body>
+</html>

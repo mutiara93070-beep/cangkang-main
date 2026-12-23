@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Super Admin — Cangkang</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="stitch-theme.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col lg:flex-row">
+
+  <div id="sidebarContainer" class="contents"></div>
+
+  <main class="flex-1 p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-xl max-w-6xl w-full">
+    <header>
+      <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary">Dashboard Super Admin</h1>
+      <p class="font-body text-body-md text-light-on-surface-variant">Ringkasan metrik platform Cangkang dan manajemen seluruh akun pengguna.</p>
+    </header>
+
+    <!-- 6 System Metrics -->
+    <section id="statistik-sistem" class="grid grid-cols-2 md:grid-cols-3 gap-gutter-md">
+      <div class="col-span-full text-light-on-surface-variant">Memuat statistik sistem...</div>
+    </section>
+
+    <!-- User Management Table -->
+    <section id="manajemen-pengguna" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant/60 shadow-[0_6px_24px_rgba(22,34,56,0.06)] overflow-hidden">
+      <div class="p-gutter-lg border-b border-light-outline-variant/60 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <h2 class="font-title text-title-lg text-light-primary">Tabel Manajemen Pengguna</h2>
+        <input id="cari" type="search" placeholder="Cari nama atau email pengguna..." class="w-full sm:w-72 rounded-md border border-light-outline-variant px-3.5 py-2 font-body text-body-md">
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-light-surface-container-low border-b border-light-outline-variant/60">
+            <tr>
+              <th class="px-gutter-lg py-3.5 font-label text-label-md text-light-on-surface-variant">Nama</th>
+              <th class="px-gutter-lg py-3.5 font-label text-label-md text-light-on-surface-variant">Email</th>
+              <th class="px-gutter-lg py-3.5 font-label text-label-md text-light-on-surface-variant">Role</th>
+              <th class="px-gutter-lg py-3.5 font-label text-label-md text-light-on-surface-variant">Terdaftar</th>
+              <th class="px-gutter-lg py-3.5 font-label text-label-md text-light-on-surface-variant text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tabelUser" class="divide-y divide-light-outline-variant/50">
+            <tr><td colspan="5" class="px-gutter-lg py-8 text-center text-light-on-surface-variant">Memuat data pengguna...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="components.js"></script>
+  <script>
+    const user = getCurrentUser();
+    if (!user || user.role !== 'super_admin') {
+      alert('Halaman ini khusus Super Admin.');
+      window.location.href = 'login.html';
+    } else {
+      document.getElementById('sidebarContainer').innerHTML = renderDashboardSidebar('super_admin', 'ringkasan');
+    }
+
+    const headers = { 'x-user-id': user ? user.id : '' };
+    let semuaUser = [];
+
+    async function muatStats() {
+      try {
+        const res = await fetch(`${API_BASE}/api/super/stats`, { headers });
+        if (!res.ok) throw new Error('Gagal memuat statistik');
+        const d = await res.json();
+        const kartu = [
+          ['Total Pengguna', d.total_user, 'text-light-primary'],
+          ['Total Pemilik', d.total_admin, 'text-light-primary'],
+          ['Total Penyewa', d.total_penyewa, 'text-light-primary'],
+          ['Total Properti', d.total_gedung, 'text-light-tertiary'],
+          ['Total Booking', d.total_booking, 'text-light-primary'],
+          ['Booking Pending', d.booking_pending, 'text-light-secondary']
+        ];
+        document.getElementById('statistik-sistem').innerHTML = kartu.map(([label, nilai, warna]) => `
+          <article class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant/60 shadow-[0_6px_20px_rgba(22,34,56,0.05)]">
+            <p class="font-label text-label-md text-light-on-surface-variant">${label}</p>
+            <p class="font-headline text-headline-lg ${warna} tabular-nums mt-1">${nilai ?? 0}</p>
+          </article>
+        `).join('');
+      } catch {
+        document.getElementById('statistik-sistem').innerHTML = '<div class="col-span-full text-light-error">Gagal memuat statistik sistem.</div>';
+      }
+    }
+
+    function gambarTabel(daftar) {
+      const tbody = document.getElementById('tabelUser');
+      if (daftar.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-gutter-lg py-8 text-center text-light-on-surface-variant">Tidak ada data pengguna.</td></tr>';
+        return;
+      }
+
+      const roleStyle = {
+        super_admin: ['bg-light-secondary text-light-on-secondary', 'Super Admin'],
+        admin: ['bg-light-primary-container text-light-on-primary-container', 'Pemilik Gedung'],
+        penyewa: ['bg-success-container text-on-success-container', 'Penyewa']
+      };
+
+      tbody.innerHTML = daftar.map(u => {
+        const [badgeCls, badgeLabel] = roleStyle[u.role] || ['bg-light-surface-container', u.role];
+        const safeName = escapeHtml(u.nama).replace(/'/g, "\\'");
+        return `
+          <tr>
+            <td class="px-gutter-lg py-4 font-title text-title-md text-light-primary">${escapeHtml(u.nama)}</td>
+            <td class="px-gutter-lg py-4 font-body text-body-md text-light-on-surface-variant">${escapeHtml(u.email)}</td>
+            <td class="px-gutter-lg py-4"><span class="px-2.5 py-1 rounded-full ${badgeCls} font-label text-label-md">${badgeLabel}</span></td>
+            <td class="px-gutter-lg py-4 font-body text-body-md text-light-on-surface-variant tabular-nums">${new Date(u.created_at).toLocaleDateString('id-ID')}</td>
+            <td class="px-gutter-lg py-4 text-right">
+              ${u.role === 'super_admin'
+                ? '<span class="font-label text-label-md text-light-on-surface-variant">-</span>'
+                : `<button type="button" onclick="hapusUser(${u.id}, '${safeName}')" class="px-3 py-1.5 rounded-md bg-light-error-container text-light-on-error-container font-label text-label-md">Hapus</button>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function muatUser() {
+      try {
+        const res = await fetch(`${API_BASE}/api/super/users`, { headers });
+        if (!res.ok) throw new Error('Gagal memuat user');
+        semuaUser = await res.json();
+        gambarTabel(semuaUser);
+      } catch {
+        document.getElementById('tabelUser').innerHTML = '<tr><td colspan="5" class="px-gutter-lg py-8 text-center text-light-error">Gagal memuat data. Pastikan backend menyala.</td></tr>';
+      }
+    }
+
+    async function hapusUser(id, nama) {
+      if (!confirm(`Hapus user "${nama}"? Properti dan booking miliknya ikut terhapus.`)) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/super/users/${id}`, { method: 'DELETE', headers });
+        const d = await res.json();
+        alert(d.message || 'Selesai');
+        muatUser();
+        muatStats();
+      } catch {
+        alert('Gagal menghapus user.');
+      }
+    }
+
+    document.getElementById('cari').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      gambarTabel(semuaUser.filter(u => u.nama.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)));
+    });
+
+    if (user && user.role === 'super_admin') {
+      muatStats();
+      muatUser();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Penyewa — Cangkang</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="stitch-theme.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col lg:flex-row">
+
+  <div id="sidebarContainer" class="contents"></div>
+
+  <main class="flex-1 p-gutter-md lg:p-gutter-xl flex flex-col gap-gutter-xl max-w-6xl w-full">
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+      <div>
+        <h1 id="sapaan" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary">Dashboard Penyewa</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant">Pantau ringkasan pengajuan sewa dan status konfirmasi dari pemilik properti.</p>
+      </div>
+      <a href="pencarian.html" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-light-primary transition-colors">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+        <span>Cari Hunian Lain</span>
+      </a>
+    </header>
+
+    <!-- Summary Cards -->
+    <section id="ringkasan" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+      <article class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant/60 shadow-[0_6px_20px_rgba(22,34,56,0.05)]">
+        <p class="font-label text-label-md text-light-on-surface-variant">Total Pengajuan</p>
+        <p id="statTotal" class="font-headline text-headline-lg text-light-primary tabular-nums mt-1">0</p>
+        <p class="font-body text-label-md text-light-on-surface-variant mt-1">Riwayat booking Anda</p>
+      </article>
+      <article class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant/60 shadow-[0_6px_20px_rgba(22,34,56,0.05)]">
+        <p class="font-label text-label-md text-light-on-surface-variant">Menunggu Konfirmasi</p>
+        <p id="statPending" class="font-headline text-headline-lg text-warning tabular-nums mt-1">0</p>
+        <p class="font-body text-label-md text-light-on-surface-variant mt-1">Sedang ditinjau pemilik</p>
+      </article>
+      <article class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant/60 shadow-[0_6px_20px_rgba(22,34,56,0.05)]">
+        <p class="font-label text-label-md text-light-on-surface-variant">Booking Disetujui</p>
+        <p id="statDisetujui" class="font-headline text-headline-lg text-success tabular-nums mt-1">0</p>
+        <p class="font-body text-label-md text-light-on-surface-variant mt-1">Siap ditempati</p>
+      </article>
+    </section>
+
+    <!-- Booking History -->
+    <section class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant/60 shadow-[0_6px_24px_rgba(22,34,56,0.06)] overflow-hidden">
+      <div class="p-gutter-lg border-b border-light-outline-variant/60 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <h2 class="font-title text-title-lg text-light-primary">Riwayat Pengajuan Sewa</h2>
+        <div id="filterTabs" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div id="daftar" class="divide-y divide-light-outline-variant/50" aria-live="polite">
+        <div class="p-10 text-center text-light-on-surface-variant">Memuat pengajuan sewa...</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="components.js"></script>
+  <script>
+    const user = getCurrentUser();
+    if (!user || (user.role !== 'penyewa' && user.role !== 'super_admin')) {
+      alert('Akses Ditolak! Halaman ini khusus untuk akun Penyewa.');
+      window.location.href = 'login.html';
+    } else {
+      document.getElementById('sidebarContainer').innerHTML = renderDashboardSidebar('penyewa', 'ringkasan');
+      document.getElementById('sapaan').textContent = `Halo, ${user.nama}`;
+    }
+
+    const LABEL = { semua: 'Semua', pending: 'Menunggu', disetujui: 'Disetujui', ditolak: 'Ditolak' };
+    let semua = [];
+
+    function badgeStatus(status) {
+      if (status === 'disetujui') return '<span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Disetujui</span>';
+      if (status === 'ditolak') return '<span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">Ditolak</span>';
+      return '<span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Menunggu Konfirmasi</span>';
+    }
+
+    function kartu(b) {
+      const fotoUrl = b.foto_utama ? `${API_BASE}/uploads/${encodeURIComponent(b.foto_utama)}` : 'assets/stitch/placeholder-property.png';
+      const tgl = new Date(b.tanggal_booking).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      const menunggu = b.status === 'pending';
+      const akhirLabel = b.status === 'disetujui' ? 'Disetujui' : (b.status === 'ditolak' ? 'Ditolak' : 'Keputusan');
+
+      return `
+        <article class="p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex items-start gap-gutter-md flex-1 min-w-0">
+            <img src="${fotoUrl}" alt="${escapeHtml(b.nama_gedung)}" class="w-24 h-20 object-cover rounded-md shrink-0" onerror="this.src='assets/stitch/placeholder-property.png'">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                ${badgeStatus(b.status)}
+                <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">ID #BK-${b.booking_id}</span>
+                <span class="font-body text-label-sm text-light-on-surface-variant">• ${tgl}</span>
+              </div>
+              <h3 class="font-title text-title-md text-light-primary mt-1">${escapeHtml(b.nama_gedung)}</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant line-clamp-1">${escapeHtml(b.alamat)}</p>
+              <p class="font-body text-label-md text-light-on-surface-variant mt-1">
+                Pemilik: <strong class="text-light-on-surface">${escapeHtml(b.nama_pemilik || '-')}</strong>
+                ${b.email_pemilik ? `(<a href="mailto:${escapeHtml(b.email_pemilik)}" class="text-light-secondary hover:underline">${escapeHtml(b.email_pemilik)}</a>)` : ''}
+              </p>
+              <div class="grid grid-cols-3 gap-2 mt-3 text-label-sm">
+                <div class="border-t-2 border-light-primary pt-1 text-light-primary font-semibold">1. Diajukan</div>
+                <div class="border-t-2 ${menunggu ? 'border-warning text-warning font-semibold' : 'border-light-primary text-light-primary'} pt-1">2. Ditinjau Pemilik</div>
+                <div class="border-t-2 ${menunggu ? 'border-light-outline-variant text-light-on-surface-variant' : (b.status === 'disetujui' ? 'border-success text-success font-semibold' : 'border-light-error text-light-error font-semibold')} pt-1">3. ${akhirLabel}</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between md:flex-col md:items-end gap-2 shrink-0">
+            <span class="font-headline text-title-md text-light-secondary tabular-nums">Rp ${Number(b.harga).toLocaleString('id-ID')} / ${escapeHtml(b.tipe_sewa)}</span>
+            <a href="detail.html?id=${b.gedung_id}" class="px-4 py-2 rounded-md border border-light-outline-variant font-label text-label-md text-light-primary hover:border-light-primary">Lihat Properti</a>
+          </div>
+        </article>
+      `;
+    }
+
+    function tampilkan(pilih) {
+      document.getElementById('filterTabs').innerHTML = Object.keys(LABEL).map(k => {
+        const count = k === 'semua' ? semua.length : semua.filter(b => b.status === k).length;
+        const active = k === pilih;
+        return `
+          <button type="button" onclick="tampilkan('${k}')" class="px-3.5 py-1.5 rounded-full font-label text-label-md transition-colors ${active ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container'}">
+            ${LABEL[k]} (${count})
+          </button>
+        `;
+      }).join('');
+
+      const hasil = semua.filter(b => pilih === 'semua' || b.status === pilih);
+      const daftar = document.getElementById('daftar');
+      if (hasil.length > 0) {
+        daftar.innerHTML = hasil.map(kartu).join('');
+      } else {
+        daftar.innerHTML = `
+          <div class="p-10 text-center">
+            <p class="font-title text-title-md text-light-primary">Belum ada pengajuan di kategori ini</p>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-1">Temukan kos atau kontrakan terdekat lalu ajukan sewa.</p>
+            <a href="pencarian.html" class="inline-flex items-center gap-1.5 mt-4 px-5 py-2.5 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-md">Cari Hunian</a>
+          </div>
+        `;
+      }
+    }
+
+    async function muat() {
+      try {
+        const res = await fetch(`${API_BASE}/api/booking/penyewa/${user.id}`);
+        if (!res.ok) throw new Error(res.status);
+        semua = await res.json();
+
+        document.getElementById('statTotal').textContent = semua.length;
+        document.getElementById('statPending').textContent = semua.filter(b => b.status === 'pending').length;
+        document.getElementById('statDisetujui').textContent = semua.filter(b => b.status === 'disetujui').length;
+
+        tampilkan('semua');
+      } catch {
+        document.getElementById('daftar').innerHTML = '<div class="p-10 text-center text-light-error">Data gagal dimuat. Pastikan semua service backend menyala.</div>';
+      }
+    }
+
+    if (user && (user.role === 'penyewa' || user.role === 'super_admin')) {
+      muat();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Cangkang API (Microservices via Gateway)",
+    "version": "1.0.0",
+    "description": "Dokumentasi & pengujian interaktif endpoint publik Cangkang melalui API Gateway (http://localhost:5000)."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "API Gateway"
+    }
+  ],
+  "tags": [
+    { "name": "Auth", "description": "Auth Service (:5001)" },
+    { "name": "Super Admin", "description": "Auth Service (:5001) - header x-user-id" },
+    { "name": "Property", "description": "Property Service (:5002)" },
+    { "name": "Booking", "description": "Booking Service (:5003)" }
+  ],
+  "paths": {
+    "/api/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Daftar akun baru",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["nama", "email", "password"],
+                "properties": {
+                  "nama": { "type": "string", "example": "Siti Penyewa" },
+                  "email": { "type": "string", "example": "siti@cangkang.com" },
+                  "password": { "type": "string", "example": "rahasia123" },
+                  "role": { "type": "string", "enum": ["penyewa", "admin"], "example": "penyewa" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Pendaftaran berhasil" },
+          "400": { "description": "Email sudah terdaftar" }
+        }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Login multi-role",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "example": "admin@cangkang.com" },
+                  "password": { "type": "string", "example": "admin123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login sukses" },
+          "401": { "description": "Email atau password salah" }
+        }
+      }
+    },
+    "/api/super/stats": {
+      "get": {
+        "tags": ["Super Admin"],
+        "summary": "Ambil statistik ringkas platform",
+        "parameters": [
+          {
+            "name": "x-user-id",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "integer", "example": 1 },
+            "description": "ID user ber-role super_admin"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Statistik sistem" },
+          "401": { "description": "Tidak diizinkan" },
+          "403": { "description": "Khusus Super Admin" }
+        }
+      }
+    },
+    "/api/super/users": {
+      "get": {
+        "tags": ["Super Admin"],
+        "summary": "Daftar semua pengguna",
+        "parameters": [
+          {
+            "name": "x-user-id",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "integer", "example": 1 }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Daftar user" }
+        }
+      }
+    },
+    "/api/super/users/{id}": {
+      "delete": {
+        "tags": ["Super Admin"],
+        "summary": "Hapus user (beserta properti & booking terkait)",
+        "parameters": [
+          {
+            "name": "x-user-id",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "integer", "example": 1 }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "example": 3 }
+          }
+        ],
+        "responses": {
+          "200": { "description": "User berhasil dihapus" },
+          "400": { "description": "User tidak ditemukan atau tidak boleh dihapus" }
+        }
+      }
+    },
+    "/api/gedung": {
+      "get": {
+        "tags": ["Property"],
+        "summary": "Ambil semua properti",
+        "responses": {
+          "200": { "description": "Daftar properti" }
+        }
+      },
+      "post": {
+        "tags": ["Property"],
+        "summary": "Tambah properti baru",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["owner_id", "nama_gedung", "harga", "latitude", "longitude"],
+                "properties": {
+                  "owner_id": { "type": "integer", "example": 2 },
+                  "nama_gedung": { "type": "string", "example": "Kos Cempaka Indah" },
+                  "kategori": { "type": "string", "enum": ["kos-kosan", "kontrakan"], "example": "kos-kosan" },
+                  "deskripsi": { "type": "string", "example": "Kamar AC, WiFi, kamar mandi dalam" },
+                  "harga": { "type": "integer", "example": 1500000 },
+                  "tipe_sewa": { "type": "string", "enum": ["bulan", "tahun"], "example": "bulan" },
+                  "sisa_kamar": { "type": "integer", "example": 3 },
+                  "latitude": { "type": "number", "example": -6.2383 },
+                  "longitude": { "type": "number", "example": 106.9920 },
+                  "alamat": { "type": "string", "example": "Jl. Ahmad Yani, Bekasi Selatan" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Gedung berhasil ditambahkan" }
+        }
+      }
+    },
+    "/api/gedung/terdekat": {
+      "get": {
+        "tags": ["Property"],
+        "summary": "Cari properti terdekat (radius <= 10 km)",
+        "parameters": [
+          { "name": "lat", "in": "query", "required": true, "schema": { "type": "number", "example": -6.2383 } },
+          { "name": "lng", "in": "query", "required": true, "schema": { "type": "number", "example": 106.9920 } }
+        ],
+        "responses": {
+          "200": { "description": "Daftar properti terdekat" },
+          "400": { "description": "Latitude dan Longitude wajib dikirim" }
+        }
+      }
+    },
+    "/api/gedung/owner/{owner_id}": {
+      "get": {
+        "tags": ["Property"],
+        "summary": "Ambil properti milik pemilik tertentu",
+        "parameters": [
+          { "name": "owner_id", "in": "path", "required": true, "schema": { "type": "integer", "example": 2 } }
+        ],
+        "responses": {
+          "200": { "description": "Daftar properti milik owner" }
+        }
+      }
+    },
+    "/api/gedung/{id}": {
+      "get": {
+        "tags": ["Property"],
+        "summary": "Detail 1 properti beserta foto & pemilik",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "Detail properti" },
+          "404": { "description": "Properti tidak ditemukan" }
+        }
+      },
+      "put": {
+        "tags": ["Property"],
+        "summary": "Perbarui data properti",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nama_gedung": { "type": "string", "example": "Kos Melati Putri" },
+                  "kategori": { "type": "string", "enum": ["kos-kosan", "kontrakan"], "example": "kos-kosan" },
+                  "deskripsi": { "type": "string", "example": "Kamar bersih, AC, WiFi" },
+                  "harga": { "type": "integer", "example": 1500000 },
+                  "tipe_sewa": { "type": "string", "enum": ["bulan", "tahun"], "example": "bulan" },
+                  "sisa_kamar": { "type": "integer", "example": 5 },
+                  "latitude": { "type": "number", "example": -6.2349 },
+                  "longitude": { "type": "number", "example": 106.9896 },
+                  "alamat": { "type": "string", "example": "Jl. Ahmad Yani, Bekasi Selatan" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Properti berhasil diperbarui" }
+        }
+      },
+      "delete": {
+        "tags": ["Property"],
+        "summary": "Hapus properti & booking terkait",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "Properti berhasil dihapus" }
+        }
+      }
+    },
+    "/api/gedung/{id}/photos": {
+      "post": {
+        "tags": ["Property"],
+        "summary": "Unggah foto properti (maks 5 file)",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fotos": {
+                    "type": "array",
+                    "items": { "type": "string", "format": "binary" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Foto berhasil disimpan" }
+        }
+      }
+    },
+    "/api/booking": {
+      "post": {
+        "tags": ["Booking"],
+        "summary": "Ajukan sewa properti",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["gedung_id", "penyewa_id"],
+                "properties": {
+                  "gedung_id": { "type": "integer", "example": 2 },
+                  "penyewa_id": { "type": "integer", "example": 3 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Berhasil mengajukan sewa" },
+          "400": { "description": "Sudah memiliki pengajuan pending" }
+        }
+      }
+    },
+    "/api/booking/penyewa/{penyewa_id}": {
+      "get": {
+        "tags": ["Booking"],
+        "summary": "Riwayat booking milik penyewa",
+        "parameters": [
+          { "name": "penyewa_id", "in": "path", "required": true, "schema": { "type": "integer", "example": 3 } }
+        ],
+        "responses": {
+          "200": { "description": "Daftar riwayat booking penyewa" }
+        }
+      }
+    },
+    "/api/booking/admin/{owner_id}": {
+      "get": {
+        "tags": ["Booking"],
+        "summary": "Daftar permintaan sewa masuk untuk pemilik",
+        "parameters": [
+          { "name": "owner_id", "in": "path", "required": true, "schema": { "type": "integer", "example": 2 } }
+        ],
+        "responses": {
+          "200": { "description": "Daftar booking masuk" }
+        }
+      }
+    },
+    "/api/booking/{id}/status": {
+      "put": {
+        "tags": ["Booking"],
+        "summary": "Setujui atau tolak booking",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["status"],
+                "properties": {
+                  "status": { "type": "string", "enum": ["disetujui", "ditolak"], "example": "disetujui" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Status booking diperbarui" }
+        }
+      }
+    }
+  }
+}

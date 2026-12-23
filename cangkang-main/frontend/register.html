@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Akun Baru — Cangkang</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="stitch-theme.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex items-center justify-center p-gutter-md lg:p-gutter-xl">
+
+  <main class="w-full max-w-5xl bg-light-surface-container-lowest rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(22,34,56,0.12)] border border-light-outline-variant/60 grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Brand Panel -->
+    <section class="lg:col-span-5 bg-navy-band text-on-navy-band p-gutter-xl flex flex-col justify-between gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-md">
+        <a href="index.html" class="inline-flex items-center gap-gutter-sm w-fit">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-accent text-on-navy-band">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home_pin</span>
+          </span>
+          <span class="font-headline text-title-lg text-on-navy-band">CANGKANG</span>
+        </a>
+        <h1 class="font-headline text-headline-lg text-on-navy-band mt-4 text-balance">
+          Mulai Cari atau Kelola Hunian Anda
+        </h1>
+        <p class="font-body text-body-md text-on-navy-muted">
+          Buat akun sebagai Penyewa untuk mengajukan sewa kos/kontrakan, atau sebagai Pemilik Gedung untuk memasarkan properti Anda.
+        </p>
+      </div>
+
+      <div class="rounded-lg overflow-hidden border border-on-navy-muted/20 aspect-[16/10]">
+        <img src="assets/stitch/register-banner.png" alt="Hunian kontrakan modern Cangkang" class="w-full h-full object-cover">
+      </div>
+    </section>
+
+    <!-- Right Register Form -->
+    <section class="lg:col-span-7 p-gutter-xl lg:p-12 flex flex-col justify-center gap-gutter-lg">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="font-headline text-headline-md text-light-primary">Daftar Akun</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-1">Lengkapi data diri dan pilih peran akun Anda.</p>
+        </div>
+        <a href="index.html" class="inline-flex items-center gap-1 font-label text-label-md text-light-primary hover:text-light-secondary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          <span>Beranda</span>
+        </a>
+      </div>
+
+      <div id="register-error" hidden class="p-3.5 rounded-md bg-light-error-container text-light-on-error-container font-body text-body-md"></div>
+      <div id="register-success" hidden class="p-3.5 rounded-md bg-success-container text-on-success-container font-body text-body-md">
+        Pendaftaran berhasil! Mengalihkan ke <a href="login.html" class="font-semibold underline">halaman Login</a>...
+      </div>
+
+      <form id="registerForm" class="flex flex-col gap-gutter-md">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface">Nama Lengkap</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-3.5 text-light-on-surface-variant pointer-events-none" aria-hidden="true">person</span>
+            <input id="nama" type="text" required placeholder="Masukkan nama lengkap Anda" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-11 pr-4 py-3 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+          </div>
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface">Email</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-3.5 text-light-on-surface-variant pointer-events-none" aria-hidden="true">mail</span>
+            <input id="email" type="email" required placeholder="nama@email.com" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-11 pr-4 py-3 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+          </div>
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface">Password</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-3.5 text-light-on-surface-variant pointer-events-none" aria-hidden="true">lock</span>
+            <input id="password" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-11 pr-4 py-3 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+          </div>
+        </label>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface">Daftar Sebagai</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <label class="relative flex items-start gap-3 p-3.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:border-light-primary">
+              <input type="radio" name="role" value="penyewa" checked class="mt-1 text-light-secondary focus:ring-light-secondary">
+              <span>
+                <span class="block font-title text-title-md text-light-primary">Penyewa</span>
+                <span class="block font-body text-label-md text-light-on-surface-variant">Cari kos/kontrakan &amp; ajukan sewa</span>
+              </span>
+            </label>
+            <label class="relative flex items-start gap-3 p-3.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest cursor-pointer hover:border-light-primary">
+              <input type="radio" name="role" value="admin" class="mt-1 text-light-secondary focus:ring-light-secondary">
+              <span>
+                <span class="block font-title text-title-md text-light-primary">Pemilik Gedung</span>
+                <span class="block font-body text-label-md text-light-on-surface-variant">Kelola properti &amp; terima booking</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" id="btnRegister" class="w-full mt-2 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-light-primary transition-colors duration-state-change">
+          <span>Daftar Sekarang</span>
+        </button>
+      </form>
+
+      <p class="font-body text-body-md text-light-on-surface-variant text-center">
+        Sudah memiliki akun? <a href="login.html" class="font-label text-label-lg text-light-secondary hover:underline">Masuk di sini</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="components.js"></script>
+  <script>
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('register-error');
+      const okBox = document.getElementById('register-success');
+      errBox.hidden = true;
+      okBox.hidden = true;
+
+      const nama = document.getElementById('nama').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const role = document.querySelector('input[name="role"]:checked').value;
+
+      const btn = document.getElementById('btnRegister');
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+
+      try {
+        const response = await fetch(`${API_BASE}/api/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nama, email, password, role })
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+          okBox.hidden = false;
+          setTimeout(() => { window.location.href = 'login.html'; }, 1000);
+        } else {
+          errBox.textContent = data.message || 'Pendaftaran gagal.';
+          errBox.hidden = false;
+          btn.disabled = false;
+          btn.textContent = 'Daftar Sekarang';
+        }
+      } catch {
+        errBox.textContent = 'Terjadi kesalahan pada server.';
+        errBox.hidden = false;
+        btn.disabled = false;
+        btn.textContent = 'Daftar Sekarang';
+      }
+    });
+  </script>
+</body>
+</html>

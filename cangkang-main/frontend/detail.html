@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Properti — Cangkang</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="stitch-theme.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <div id="navContainer"></div>
+
+  <!-- Loading State -->
+  <div id="loadingState" class="flex-1 flex items-center justify-center py-24">
+    <span class="text-light-primary font-headline text-title-lg animate-pulse">Memuat detail properti...</span>
+  </div>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="hidden flex-1 max-w-7xl w-full mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl flex flex-col gap-gutter-xl">
+    <!-- Breadcrumb -->
+    <div class="flex flex-wrap items-center gap-2 font-body text-body-md text-light-on-surface-variant">
+      <a href="pencarian.html" class="inline-flex items-center gap-1 text-light-primary hover:text-light-secondary font-label text-label-lg">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        <span>Kembali ke Pencarian</span>
+      </a>
+      <span>/</span>
+      <span id="crumbKategori">Kos-Kosan</span>
+      <span>/</span>
+      <span id="crumbJudul" class="text-light-on-surface font-medium">Nama Properti</span>
+    </div>
+
+    <!-- Photo Gallery -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+      <div class="lg:col-span-8 rounded-lg overflow-hidden bg-light-surface-container aspect-[16/10] border border-light-outline-variant/60">
+        <img id="mainPhoto" src="assets/stitch/placeholder-property.png" alt="Foto Utama Properti" class="w-full h-full object-cover transition duration-300">
+      </div>
+      <div id="thumbnailContainer" class="lg:col-span-4 grid grid-cols-2 gap-gutter-md content-start">
+        <!-- Thumbnails rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Main Info + Booking Sidebar -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <div class="lg:col-span-8 flex flex-col gap-gutter-xl">
+        <!-- Title & Address -->
+        <div class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant/60 shadow-[0_6px_24px_rgba(22,34,56,0.06)] flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span id="badgeKategori" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md uppercase">Kategori</span>
+            <span id="badgeSisaKamar" class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md tabular-nums">Tersedia</span>
+          </div>
+          <h1 id="judulGedung" class="font-headline text-headline-lg text-light-primary mt-1">Nama Properti</h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant flex items-start gap-1.5">
+            <span class="material-symbols-outlined text-light-secondary shrink-0 mt-0.5" aria-hidden="true">location_on</span>
+            <span id="alamatGedung">Alamat lengkap properti</span>
+          </p>
+        </div>
+
+        <!-- Description -->
+        <div class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant/60 shadow-[0_6px_24px_rgba(22,34,56,0.06)] flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-light-primary">Tentang Properti Ini</h2>
+          <div id="deskripsiGedung" class="font-body text-body-lg text-light-on-surface-variant max-w-prose whitespace-pre-wrap leading-relaxed"></div>
+        </div>
+
+        <!-- Location Map (Leaflet) -->
+        <div class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant/60 shadow-[0_6px_24px_rgba(22,34,56,0.06)] flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-title text-title-lg text-light-primary">Peta Lokasi Properti</h2>
+            <span id="coordsText" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">-</span>
+          </div>
+          <div id="map" class="w-full h-72 rounded-md border border-light-outline-variant z-10 relative"></div>
+        </div>
+      </div>
+
+      <!-- Right: Price, Owner & Booking CTA -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-gutter-lg">
+        <div class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant/60 shadow-[0_8px_28px_rgba(22,34,56,0.08)] flex flex-col gap-gutter-md">
+          <div>
+            <p class="font-label text-label-md text-light-on-surface-variant">Harga Sewa</p>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="hargaGedung" class="font-headline text-headline-lg text-light-secondary tabular-nums">Rp 0</span>
+              <span id="tipeSewaLabel" class="font-body text-body-md text-light-on-surface-variant">/ bulan</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm p-3 rounded-md bg-light-surface-container-low">
+            <div>
+              <p class="font-label text-label-sm text-light-on-surface-variant">Sisa Kamar</p>
+              <p id="sisaKamarBox" class="font-title text-title-md text-light-primary tabular-nums">-</p>
+            </div>
+            <div>
+              <p class="font-label text-label-sm text-light-on-surface-variant">Periode</p>
+              <p id="periodeBox" class="font-title text-title-md text-light-primary capitalize">-</p>
+            </div>
+          </div>
+
+          <button id="btnBooking" type="button" onclick="ajukanSewa()" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_available</span>
+            <span>Ajukan Sewa Sekarang</span>
+          </button>
+          <p class="font-body text-label-md text-center text-light-on-surface-variant">Tidak ada biaya tersembunyi. Pengajuan langsung ke pemilik.</p>
+        </div>
+
+        <!-- Owner Info -->
+        <div class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant/60 shadow-[0_6px_24px_rgba(22,34,56,0.06)] flex items-center gap-gutter-md">
+          <span id="inisialPemilik" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-primary text-light-on-primary font-headline text-title-md shrink-0">A</span>
+          <div class="min-w-0">
+            <p class="font-label text-label-sm text-light-on-surface-variant">Dikelola Oleh</p>
+            <h3 id="namaPemilik" class="font-title text-title-md text-light-primary truncate">Nama Pemilik</h3>
+            <p class="font-body text-label-md text-success flex items-center gap-1 mt-0.5">
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">verified</span>
+              <span>Pemilik Terverifikasi</span>
+            </p>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div id="footerContainer"></div>
+
+  <script src="components.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    document.getElementById('navContainer').innerHTML = renderNavbar('pencarian');
+    document.getElementById('footerContainer').innerHTML = renderFooter();
+
+    const user = getCurrentUser();
+    const urlParams = new URLSearchParams(window.location.search);
+    const gedungId = urlParams.get('id');
+
+    if (!gedungId) {
+      alert('ID Properti tidak valid!');
+      window.location.href = 'pencarian.html';
+    } else {
+      loadDetailGedung(gedungId);
+    }
+
+    async function loadDetailGedung(id) {
+      try {
+        const response = await fetch(`${API_BASE}/api/gedung/${id}`);
+        if (!response.ok) throw new Error('Properti tidak ditemukan');
+
+        const dataProperti = await response.json();
+
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('mainContent').classList.remove('hidden');
+
+        const katLabel = dataProperti.kategori === 'kontrakan' ? 'Kontrakan' : 'Kos-Kosan';
+        document.getElementById('crumbKategori').textContent = katLabel;
+        document.getElementById('crumbJudul').textContent = dataProperti.nama_gedung;
+        document.getElementById('judulGedung').textContent = dataProperti.nama_gedung;
+        document.getElementById('alamatGedung').textContent = dataProperti.alamat;
+        document.getElementById('badgeKategori').textContent = katLabel;
+        document.getElementById('hargaGedung').textContent = `Rp ${Number(dataProperti.harga).toLocaleString('id-ID')}`;
+        document.getElementById('tipeSewaLabel').textContent = `/ ${dataProperti.tipe_sewa}`;
+        document.getElementById('sisaKamarBox').textContent = `${dataProperti.sisa_kamar} ${dataProperti.kategori === 'kontrakan' ? 'Unit' : 'Kamar'}`;
+        document.getElementById('periodeBox').textContent = `Per ${dataProperti.tipe_sewa}`;
+        document.getElementById('deskripsiGedung').textContent = dataProperti.deskripsi || 'Tidak ada deskripsi tambahan dari pemilik.';
+        document.getElementById('coordsText').textContent = `${Number(dataProperti.latitude).toFixed(4)}, ${Number(dataProperti.longitude).toFixed(4)}`;
+
+        document.getElementById('namaPemilik').textContent = dataProperti.nama_pemilik || 'Pemilik';
+        document.getElementById('inisialPemilik').textContent = (dataProperti.nama_pemilik || 'P').charAt(0).toUpperCase();
+
+        const badgeKamar = document.getElementById('badgeSisaKamar');
+        const btnBooking = document.getElementById('btnBooking');
+        if (Number(dataProperti.sisa_kamar) === 0) {
+          badgeKamar.textContent = 'Kamar Penuh';
+          badgeKamar.className = 'px-3 py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md';
+          btnBooking.textContent = 'Kamar Penuh';
+          btnBooking.disabled = true;
+          btnBooking.className = 'w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-slate-400 text-white font-label text-label-lg cursor-not-allowed';
+        } else {
+          badgeKamar.textContent = `Tersedia ${dataProperti.sisa_kamar} ${dataProperti.kategori === 'kontrakan' ? 'Unit' : 'Kamar'}`;
+        }
+
+        renderGaleriFoto(dataProperti.fotos);
+        renderPetaDetail(dataProperti.latitude, dataProperti.longitude, dataProperti.nama_gedung);
+      } catch (error) {
+        alert(error.message);
+        window.location.href = 'pencarian.html';
+      }
+    }
+
+    function renderGaleriFoto(fotos) {
+      const mainPhoto = document.getElementById('mainPhoto');
+      const thumbContainer = document.getElementById('thumbnailContainer');
+
+      if (!fotos || fotos.length === 0) {
+        mainPhoto.src = 'assets/stitch/placeholder-property.png';
+        return;
+      }
+
+      const urlBase = `${API_BASE}/uploads/`;
+      mainPhoto.src = urlBase + fotos[0];
+
+      thumbContainer.innerHTML = fotos.map((foto, index) => {
+        const borderClass = index === 0 ? 'border-2 border-light-secondary' : 'border border-light-outline-variant opacity-75 hover:opacity-100';
+        return `
+          <button type="button" onclick="gantiFotoUtama('${urlBase + encodeURIComponent(foto)}', this)" class="gallery-thumb rounded-md overflow-hidden ${borderClass} aspect-[4/3] transition">
+            <img src="${urlBase + encodeURIComponent(foto)}" alt="Foto properti" class="w-full h-full object-cover">
+          </button>
+        `;
+      }).join('');
+    }
+
+    function gantiFotoUtama(url, el) {
+      document.getElementById('mainPhoto').src = url;
+      document.querySelectorAll('.gallery-thumb').forEach(thumb => {
+        thumb.className = 'gallery-thumb rounded-md overflow-hidden border border-light-outline-variant opacity-75 hover:opacity-100 aspect-[4/3] transition';
+      });
+      el.className = 'gallery-thumb rounded-md overflow-hidden border-2 border-light-secondary aspect-[4/3] transition';
+    }
+
+    function renderPetaDetail(lat, lng, nama) {
+      const map = L.map('map').setView([lat, lng], 16);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri'
+      }).addTo(map);
+      L.marker([lat, lng]).addTo(map).bindPopup(`<b>${escapeHtml(nama)}</b>`).openPopup();
+      setTimeout(() => map.invalidateSize(), 400);
+    }
+
+    async function ajukanSewa() {
+      if (!user) {
+        alert('Anda harus masuk (login) terlebih dahulu untuk mengajukan sewa.');
+        window.location.href = 'login.html';
+        return;
+      }
+      if (user.role !== 'penyewa') {
+        alert('Fitur ini hanya dapat digunakan oleh akun berstatus Penyewa.');
+        return;
+      }
+
+      const btn = document.getElementById('btnBooking');
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+
+      try {
+        const response = await fetch(`${API_BASE}/api/booking`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gedung_id: gedungId, penyewa_id: user.id })
+        });
+        const result = await response.json();
+        if (response.ok) {
+          alert(result.message);
+          window.location.href = 'dashboard-penyewa.html';
+        } else {
+          alert('Gagal: ' + result.message);
+          btn.disabled = false;
+          btn.innerHTML = '<span class="material-symbols-outlined text-title-md">event_available</span><span>Ajukan Sewa Sekarang</span>';
+        }
+      } catch (error) {
+        alert('Kesalahan jaringan: ' + error.message);
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-symbols-outlined text-title-md">event_available</span><span>Ajukan Sewa Sekarang</span>';
+      }
+    }
+  </script>
+</body>
+</html>

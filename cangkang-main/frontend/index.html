@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cangkang — Temukan Kos dan Kontrakan Impianmu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="stitch-theme.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <div id="navContainer"></div>
+
+  <main class="flex-1">
+    <!-- Hero Section -->
+    <section class="relative bg-navy-band text-on-navy-band overflow-hidden">
+      <div class="absolute inset-0">
+        <img src="assets/stitch/hero-beranda.png" alt="Hunian kos dan kontrakan modern di Indonesia" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-r from-navy-band via-navy-band/85 to-navy-band/55"></div>
+      </div>
+
+      <div class="relative max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-16 lg:py-24 flex flex-col gap-gutter-xl">
+        <div class="max-w-2xl flex flex-col gap-gutter-md">
+          <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-navy-band text-balance">
+            Temukan Kos dan Kontrakan Impianmu
+          </h1>
+          <p class="font-body text-body-lg text-on-navy-muted max-w-prose text-pretty">
+            Temukan hunian nyaman, strategis, dan sesuai kebutuhan dengan pencarian lokasi yang akurat.
+          </p>
+          <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+            <a href="pencarian.html" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3.5 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-accent transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+              <span>Cari Hunian</span>
+            </a>
+            <a href="#properti-terbaru" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3.5 rounded-md bg-light-surface-container-lowest/10 border border-on-navy-muted/35 text-on-navy-band font-label text-label-lg hover:bg-light-surface-container-lowest/20 transition-colors duration-state-change">
+              <span>Jelajahi Properti</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_downward</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Floating Search Panel -->
+        <div class="bg-light-surface-container-lowest text-light-on-surface rounded-lg p-gutter-md lg:p-gutter-lg shadow-[0_16px_40px_rgba(15,27,49,0.28)] max-w-5xl">
+          <form id="hero-search-form" action="pencarian.html" method="GET" class="flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant mr-2">Kategori Hunian:</span>
+              <button type="button" data-cat="" class="hero-cat-btn px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">Semua</button>
+              <button type="button" data-cat="kos-kosan" class="hero-cat-btn px-4 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change">Kos-Kosan</button>
+              <button type="button" data-cat="kontrakan" class="hero-cat-btn px-4 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change">Kontrakan</button>
+              <input type="hidden" name="kategori" id="hero-kategori-input" value="">
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-end">
+              <div class="lg:col-span-5">
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-light-on-surface">Lokasi atau Nama Daerah</span>
+                  <div class="relative flex items-center">
+                    <span class="material-symbols-outlined absolute left-3.5 text-light-on-surface-variant pointer-events-none" aria-hidden="true">location_on</span>
+                    <input type="text" id="hero-location-input" name="lokasi" placeholder="Contoh: Bekasi Selatan, UI Depok, Bandung" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-11 pr-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                  </div>
+                </label>
+              </div>
+
+              <div class="lg:col-span-3">
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-md text-light-on-surface">Tipe Hunian</span>
+                  <select id="hero-select-kategori" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-4 py-3 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20">
+                    <option value="">Kos-Kosan &amp; Kontrakan</option>
+                    <option value="kos-kosan">Kos-Kosan</option>
+                    <option value="kontrakan">Kontrakan</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="lg:col-span-4 flex flex-col sm:flex-row gap-gutter-sm">
+                <button type="button" id="hero-geo-btn" class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-md border border-light-outline-variant bg-light-surface-container-low text-light-primary font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">my_location</span>
+                  <span>Gunakan Lokasi Saya</span>
+                </button>
+                <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-light-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+                  <span>Cari</span>
+                </button>
+              </div>
+            </div>
+            <p id="hero-geo-status" class="font-body text-label-md text-light-on-surface-variant" hidden></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kategori Hunian (Navy Band) -->
+    <section class="bg-navy-band text-on-navy-band py-16 border-t border-on-navy-muted/10">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <p class="font-label text-label-md text-accent uppercase tracking-wider mb-2">Kategori Hunian</p>
+          <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-navy-band">Temukan Hunian Sesuai Kebutuhan</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg max-w-3xl mx-auto">
+          <a href="pencarian.html?kategori=kos-kosan" class="group bg-light-primary-container rounded-lg p-gutter-lg border border-on-navy-muted/20 flex items-center justify-between gap-gutter-md hover:border-accent transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-14 h-14 rounded-md bg-navy-band text-accent">
+                <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">bedroom_parent</span>
+              </span>
+              <div>
+                <h3 class="font-title text-title-lg text-on-navy-band">Kos-Kosan</h3>
+                <p id="count-kos" class="font-body text-body-md text-on-navy-muted tabular-nums">Memuat properti...</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-on-navy-muted group-hover:text-accent transition-colors" aria-hidden="true">arrow_forward</span>
+          </a>
+
+          <a href="pencarian.html?kategori=kontrakan" class="group bg-light-primary-container rounded-lg p-gutter-lg border border-on-navy-muted/20 flex items-center justify-between gap-gutter-md hover:border-accent transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-14 h-14 rounded-md bg-navy-band text-accent">
+                <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">home_work</span>
+              </span>
+              <div>
+                <h3 class="font-title text-title-lg text-on-navy-band">Kontrakan</h3>
+                <p id="count-kontrakan" class="font-body text-body-md text-on-navy-muted tabular-nums">Memuat properti...</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-on-navy-muted group-hover:text-accent transition-colors" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Properti Terbaru (Data dari API) -->
+    <section id="properti-terbaru" class="bg-light-surface-container-lowest py-16 lg:py-20">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-10">
+          <div>
+            <p class="font-label text-label-md text-light-secondary uppercase tracking-wider mb-2">Pilihan Terkini</p>
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary">Hunian Terbaru di Sekitar Anda</h2>
+          </div>
+          <a href="pencarian.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-primary hover:text-light-secondary transition-colors">
+            <span>Lihat Semua di Peta</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div id="gridTerbaru" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+          <div class="col-span-full text-center py-12 text-light-on-surface-variant font-body text-body-md">Memuat properti terbaru dari server...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Keunggulan Cangkang -->
+    <section id="keunggulan" class="bg-light-surface py-16 lg:py-20 border-t border-light-outline-variant/50">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg">
+        <div class="max-w-2xl mb-12">
+          <p class="font-label text-label-md text-light-secondary uppercase tracking-wider mb-2">Mengapa Cangkang</p>
+          <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-primary">Keunggulan Sistem Pencarian Hunian Cangkang</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          <article class="bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_8px_24px_rgba(22,34,56,0.06)] border border-light-outline-variant/60 flex flex-col gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-12 h-12 rounded-md bg-light-secondary-container text-light-on-secondary-container">
+              <span class="material-symbols-outlined" aria-hidden="true">my_location</span>
+            </span>
+            <h3 class="font-title text-title-lg text-light-primary mt-2">Geo-Location</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Pencarian hunian otomatis berdasarkan koordinat lokasi Anda saat ini untuk menemukan kos atau kontrakan terdekat dengan jarak tempuh akurat.
+            </p>
+          </article>
+
+          <article class="bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_8px_24px_rgba(22,34,56,0.06)] border border-light-outline-variant/60 flex flex-col gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-12 h-12 rounded-md bg-light-primary-container text-light-on-primary-container">
+              <span class="material-symbols-outlined" aria-hidden="true">map</span>
+            </span>
+            <h3 class="font-title text-title-lg text-light-primary mt-2">Peta Interaktif</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Menampilkan titik lokasi kos dan kontrakan secara langsung pada peta Leaflet sehingga Anda dapat membandingkan akses jalan dan lingkungan sekitar.
+            </p>
+          </article>
+
+          <article class="bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-[0_8px_24px_rgba(22,34,56,0.06)] border border-light-outline-variant/60 flex flex-col gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-12 h-12 rounded-md bg-light-tertiary-container text-light-on-tertiary-container">
+              <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+            </span>
+            <h3 class="font-title text-title-lg text-light-primary mt-2">Informasi Transparan</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Seluruh informasi harga sewa bulanan atau tahunan, fasilitas kamar, alamat lengkap, dan jumlah kamar tersisa diperbarui langsung oleh pemilik.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tentang Kami & CTA Pemilik -->
+    <section id="tentang" class="bg-navy-band text-on-navy-band py-16">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <p class="font-label text-label-md text-accent uppercase tracking-wider">Tentang Cangkang</p>
+          <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-navy-band text-balance">
+            Menghubungkan Penyewa dan Pemilik Hunian dalam Satu Sistem Terintegrasi
+          </h2>
+          <p class="font-body text-body-lg text-on-navy-muted max-w-prose">
+            Cangkang dirancang khusus untuk kebutuhan sewa kos-kosan dan kontrakan di Indonesia. Penyewa dapat mencari hunian berbasis lokasi dan memantau status pengajuan sewa, sementara pemilik gedung mengelola ketersediaan kamar serta permintaan booking secara terpusat.
+          </p>
+        </div>
+        <div class="lg:col-span-5 bg-light-primary-container rounded-lg p-gutter-xl border border-on-navy-muted/20 flex flex-col gap-gutter-md">
+          <h3 class="font-title text-title-lg text-on-navy-band">Punya Kos atau Kontrakan?</h3>
+          <p class="font-body text-body-md text-on-navy-muted">
+            Daftarkan akun sebagai Pemilik Gedung untuk menambahkan titik lokasi properti, mengatur harga sewa, dan menerima pengajuan sewa online.
+          </p>
+          <div class="flex flex-wrap gap-gutter-sm pt-gutter-xs">
+            <a href="register.html" class="inline-flex items-center justify-center px-6 py-3 rounded-md bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-accent transition-colors duration-state-change">
+              <span>Daftar Sebagai Pemilik</span>
+            </a>
+            <a href="pencarian.html" class="inline-flex items-center justify-center px-5 py-3 rounded-md border border-on-navy-muted/35 text-on-navy-band font-label text-label-lg hover:border-on-navy-band transition-colors duration-state-change">
+              <span>Buka Peta Pencarian</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footerContainer"></div>
+
+  <script src="components.js"></script>
+  <script>
+    document.getElementById('navContainer').innerHTML = renderNavbar('beranda');
+    document.getElementById('footerContainer').innerHTML = renderFooter();
+
+    // Sinkronisasi pill kategori & select tipe hunian
+    const katInput = document.getElementById('hero-kategori-input');
+    const katSelect = document.getElementById('hero-select-kategori');
+    const catBtns = document.querySelectorAll('.hero-cat-btn');
+
+    function setHeroKategori(val) {
+      katInput.value = val;
+      katSelect.value = val;
+      catBtns.forEach(btn => {
+        const active = btn.getAttribute('data-cat') === val;
+        btn.className = active
+          ? 'hero-cat-btn px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change'
+          : 'hero-cat-btn px-4 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change';
+      });
+    }
+
+    catBtns.forEach(btn => {
+      btn.addEventListener('click', () => setHeroKategori(btn.getAttribute('data-cat')));
+    });
+    katSelect.addEventListener('change', () => setHeroKategori(katSelect.value));
+
+    // Tombol Gunakan Lokasi Saya -> redirect ke pencarian.html dengan lat & lng
+    document.getElementById('hero-geo-btn').addEventListener('click', () => {
+      const statusEl = document.getElementById('hero-geo-status');
+      if (!navigator.geolocation) {
+        statusEl.textContent = 'Browser Anda tidak mendukung fitur Geo-Location.';
+        statusEl.hidden = false;
+        return;
+      }
+      statusEl.textContent = 'Mendeteksi koordinat lokasi Anda...';
+      statusEl.hidden = false;
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const params = new URLSearchParams();
+          params.set('lat', pos.coords.latitude.toFixed(6));
+          params.set('lng', pos.coords.longitude.toFixed(6));
+          if (katInput.value) params.set('kategori', katInput.value);
+          window.location.href = `pencarian.html?${params.toString()}`;
+        },
+        () => {
+          statusEl.textContent = 'Gagal mengakses lokasi. Silakan izinkan akses GPS atau ketik nama daerah.';
+        }
+      );
+    });
+
+    // Muat data properti terbaru dari API
+    async function loadPropertiTerbaru() {
+      const grid = document.getElementById('gridTerbaru');
+      try {
+        const res = await fetch(`${API_BASE}/api/gedung`);
+        if (!res.ok) throw new Error('Gagal mengambil data properti');
+        const data = await res.json();
+
+        const jumlahKos = data.filter(g => g.kategori === 'kos-kosan').length;
+        const jumlahKontrakan = data.filter(g => g.kategori === 'kontrakan').length;
+        document.getElementById('count-kos').textContent = `${jumlahKos} Properti Tersedia`;
+        document.getElementById('count-kontrakan').textContent = `${jumlahKontrakan} Properti Tersedia`;
+
+        if (data.length === 0) {
+          grid.innerHTML = '<div class="col-span-full text-center py-12 text-light-on-surface-variant">Belum ada properti yang terdaftar di sistem.</div>';
+          return;
+        }
+
+        const topList = data.slice(0, 6);
+        grid.innerHTML = topList.map(g => renderGedungCard(g, false)).join('');
+      } catch (err) {
+        document.getElementById('count-kos').textContent = 'Data tidak tersedia';
+        document.getElementById('count-kontrakan').textContent = 'Data tidak tersedia';
+        grid.innerHTML = '<div class="col-span-full text-center py-12 text-light-error">Gagal mengambil data dari server backend.</div>';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadPropertiTerbaru);
+  </script>
+</body>
+</html>
